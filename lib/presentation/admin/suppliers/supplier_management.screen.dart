@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:dwior/infrastructure/theme/colors.dart';
 import 'package:dwior/domain/core/models/main.models.dart';
+import 'package:dwior/infrastructure/theme/utils/responsive_helper.dart';
 import 'package:intl/intl.dart';
 import 'package:dwior/presentation/admin/suppliers/supplier_form.screen.dart';
 
@@ -249,7 +250,7 @@ class SupplierManagementScreen extends GetView<SupplierController> {
 
           // Stats Section
           Obx(() {
-            final isMobile = MediaQuery.of(context).size.width < 900;
+            final isMobile = ResponsiveHelper.isMobile(context);
             if (isMobile) {
               return SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -260,6 +261,7 @@ class SupplierManagementScreen extends GetView<SupplierController> {
                       controller.suppliers.length.toString(),
                       Icons.store,
                       POSColors.primary,
+                      width: 200,
                     ),
                     const SizedBox(width: 16),
                     _buildStatCard(
@@ -267,6 +269,7 @@ class SupplierManagementScreen extends GetView<SupplierController> {
                       controller.activeSuppliers.toString(),
                       Icons.check_circle,
                       POSColors.success,
+                      width: 200,
                     ),
                     const SizedBox(width: 16),
                     _buildStatCard(
@@ -274,6 +277,7 @@ class SupplierManagementScreen extends GetView<SupplierController> {
                       'Rp${(controller.totalPurchaseValue / 1000000).toStringAsFixed(1)}',
                       Icons.payments_rounded,
                       POSColors.accent,
+                      width: 200,
                     ),
                   ],
                 ),
@@ -281,25 +285,31 @@ class SupplierManagementScreen extends GetView<SupplierController> {
             }
             return Row(
               children: [
-                _buildStatCard(
-                  'Total Supplier',
-                  controller.suppliers.length.toString(),
-                  Icons.store,
-                  POSColors.primary,
+                Expanded(
+                  child: _buildStatCard(
+                    'Total Supplier',
+                    controller.suppliers.length.toString(),
+                    Icons.store,
+                    POSColors.primary,
+                  ),
                 ),
                 const SizedBox(width: 16),
-                _buildStatCard(
-                  'Aktif',
-                  controller.activeSuppliers.toString(),
-                  Icons.check_circle,
-                  POSColors.success,
+                Expanded(
+                  child: _buildStatCard(
+                    'Aktif',
+                    controller.activeSuppliers.toString(),
+                    Icons.check_circle,
+                    POSColors.success,
+                  ),
                 ),
                 const SizedBox(width: 16),
-                _buildStatCard(
-                  'Total Pembelian',
-                  'Rp${(controller.totalPurchaseValue / 1000000).toStringAsFixed(1)}M',
-                  Icons.payments_rounded,
-                  POSColors.accent,
+                Expanded(
+                  child: _buildStatCard(
+                    'Total Pembelian',
+                    'Rp${(controller.totalPurchaseValue / 1000000).toStringAsFixed(1)}M',
+                    Icons.payments_rounded,
+                    POSColors.accent,
+                  ),
                 ),
               ],
             );
@@ -433,51 +443,52 @@ class SupplierManagementScreen extends GetView<SupplierController> {
     String label,
     String value,
     IconData icon,
-    Color color,
-  ) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: POSColors.softShadow,
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color, size: 24),
+    Color color, {
+    double? width,
+  }) {
+    return Container(
+      width: width,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: POSColors.softShadow,
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      color: color,
-                    ),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    color: color,
                   ),
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: POSColors.textSecondary,
-                    ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: POSColors.textSecondary,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -558,14 +569,15 @@ class SupplierManagementScreen extends GetView<SupplierController> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
                     children: [
                       _buildMetaLabel(
                         Icons.person_outline,
                         supplier.contactPerson,
                         POSColors.textSecondary,
                       ),
-                      const SizedBox(width: 12),
                       _buildMetaLabel(
                         Icons.phone_outlined,
                         supplier.phone,
@@ -574,7 +586,9 @@ class SupplierManagementScreen extends GetView<SupplierController> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Row(
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 4,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -586,6 +600,7 @@ class SupplierManagementScreen extends GetView<SupplierController> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
                               Icons.star_rounded,
@@ -604,7 +619,6 @@ class SupplierManagementScreen extends GetView<SupplierController> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 16),
                       _buildMetaLabel(
                         Icons.timer_outlined,
                         '${supplier.averageLeadTime} hari',

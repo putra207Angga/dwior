@@ -37,10 +37,18 @@ class AdminScreen extends GetView<AdminController> {
               ? AppBar(
                   backgroundColor: Colors.white,
                   elevation: 0,
-                  leading: Builder(
-                    builder: (context) => IconButton(
-                      icon: const Icon(Icons.menu, color: POSColors.primary),
-                      onPressed: () => Scaffold.of(context).openDrawer(),
+                  leading: Padding(
+                    padding: const EdgeInsets.all(10.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: POSColors.primary.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.store_rounded,
+                        color: POSColors.primary,
+                        size: 20,
+                      ),
                     ),
                   ),
                   title: Obx(() {
@@ -56,7 +64,68 @@ class AdminScreen extends GetView<AdminController> {
                   centerTitle: false,
                 )
               : null,
-          drawer: isMobile ? _buildMobileDrawer(context) : null,
+          bottomNavigationBar: isMobile
+              ? Obx(() {
+                  final menu = controller.currentMenu.value;
+                  int currentIndex = 3;
+                  if (menu == AdminMenu.dashboard) {
+                    currentIndex = 0;
+                  } else if (menu == AdminMenu.transactions) {
+                    currentIndex = 1;
+                  } else if (menu == AdminMenu.customers) {
+                    currentIndex = 2;
+                  }
+
+                  return BottomNavigationBar(
+                    currentIndex: currentIndex,
+                    type: BottomNavigationBarType.fixed,
+                    backgroundColor: Colors.white,
+                    selectedItemColor: POSColors.primary,
+                    unselectedItemColor: POSColors.textSecondary,
+                    selectedLabelStyle: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontSize: 12,
+                    ),
+                    elevation: 10,
+                    onTap: (index) {
+                      if (index == 0) {
+                        controller.currentMenu.value = AdminMenu.dashboard;
+                      } else if (index == 1) {
+                        controller.currentMenu.value = AdminMenu.transactions;
+                      } else if (index == 2) {
+                        controller.currentMenu.value = AdminMenu.customers;
+                      } else if (index == 3) {
+                        controller.currentMenu.value = AdminMenu.more;
+                      }
+                    },
+                    items: const [
+                      BottomNavigationBarItem(
+                        icon: Icon(Icons.dashboard_rounded),
+                        activeIcon: Icon(Icons.dashboard_rounded),
+                        label: 'Home',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Icon(Icons.receipt_long_rounded),
+                        activeIcon: Icon(Icons.receipt_long_rounded),
+                        label: 'Transaksi',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Icon(Icons.groups_rounded),
+                        activeIcon: Icon(Icons.groups_rounded),
+                        label: 'Pelanggan',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Icon(Icons.grid_view_rounded),
+                        activeIcon: Icon(Icons.grid_view_rounded),
+                        label: 'Lainnya',
+                      ),
+                    ],
+                  );
+                })
+              : null,
           body: isMobile
               ? Obx(() {
                   return AnimatedSwitcher(
@@ -133,182 +202,11 @@ class AdminScreen extends GetView<AdminController> {
         return 'Branches';
       case AdminMenu.reports:
         return 'Reports';
+      case AdminMenu.more:
+        return 'Menu Lainnya';
     }
   }
 
-  Widget _buildMobileDrawer(BuildContext context) {
-    return Drawer(
-      child: Container(
-        color: Colors.white,
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-              decoration: BoxDecoration(gradient: POSColors.primaryGradient),
-              child: Row(
-                children: [
-                  Container(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      image: const DecorationImage(
-                        image: AssetImage('assets/images/logo_dwior.jpg'),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        "MANAGEMENT",
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                      Text(
-                        "SYSTEM",
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white70,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                children: [
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.dashboard_rounded,
-                    "Dashboard",
-                    AdminMenu.dashboard,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.inventory_2_rounded,
-                    "Inventory",
-                    AdminMenu.inventory,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.receipt_long_rounded,
-                    "Transactions",
-                    AdminMenu.transactions,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.people_rounded,
-                    "Employees",
-                    AdminMenu.employees,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.local_offer_rounded,
-                    "Promotions",
-                    AdminMenu.promotions,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.analytics_rounded,
-                    "CRM Dashboard",
-                    AdminMenu.crmDashboard,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.groups_rounded,
-                    "Customers",
-                    AdminMenu.customers,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.card_giftcard_rounded,
-                    "Loyalty Config",
-                    AdminMenu.loyaltyConfig,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.table_restaurant_rounded,
-                    "Assets",
-                    AdminMenu.assets,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.event_seat_rounded,
-                    "Bookings",
-                    AdminMenu.bookings,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.local_shipping_rounded,
-                    "Suppliers",
-                    AdminMenu.suppliers,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.account_tree_rounded,
-                    "Branches",
-                    AdminMenu.branches,
-                  ),
-                  _buildMobileMenuItem(
-                    context,
-                    Icons.assessment_rounded,
-                    "Reports",
-                    AdminMenu.reports,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMobileMenuItem(
-    BuildContext context,
-    IconData icon,
-    String label,
-    AdminMenu menu,
-  ) {
-    return Obx(() {
-      final isSelected = controller.currentMenu.value == menu;
-      return ListTile(
-        leading: Icon(
-          icon,
-          color: isSelected ? POSColors.primary : POSColors.textSecondary,
-          size: 22,
-        ),
-        title: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? POSColors.primary : POSColors.textPrimary,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-            fontSize: 14,
-          ),
-        ),
-        selected: isSelected,
-        selectedTileColor: POSColors.primary.withValues(alpha: 0.05),
-        onTap: () {
-          controller.currentMenu.value = menu;
-          Navigator.of(context).pop(); // Close drawer
-        },
-      );
-    });
-  }
 
   Widget _buildCurrentView(BuildContext context) {
     switch (controller.currentMenu.value) {
@@ -341,7 +239,169 @@ class AdminScreen extends GetView<AdminController> {
         return const MultiBranchDashboard(key: ValueKey("branches"));
       case AdminMenu.reports:
         return const ReportsScreen(key: ValueKey("reports"));
+      case AdminMenu.more:
+        return _buildMoreGridView(context, key: const ValueKey("more"));
     }
+  }
+
+  Widget _buildMoreGridView(BuildContext context, {Key? key}) {
+    final isMobile = ResponsiveHelper.isMobile(context);
+    final items = [
+      _MoreMenuItem(
+        menu: AdminMenu.inventory,
+        title: 'Inventaris',
+        subtitle: 'Kelola stok & bahan',
+        icon: Icons.inventory_2_rounded,
+        color: const Color(0xFF3F51B5),
+      ),
+      _MoreMenuItem(
+        menu: AdminMenu.employees,
+        title: 'Karyawan',
+        subtitle: 'Kelola tim & akses',
+        icon: Icons.people_rounded,
+        color: const Color(0xFFE91E63),
+      ),
+      _MoreMenuItem(
+        menu: AdminMenu.promotions,
+        title: 'Promo',
+        subtitle: 'Diskon & voucher',
+        icon: Icons.local_offer_rounded,
+        color: const Color(0xFFFF9800),
+      ),
+      _MoreMenuItem(
+        menu: AdminMenu.crmDashboard,
+        title: 'CRM Analitik',
+        subtitle: 'Dashboard pelanggan',
+        icon: Icons.analytics_rounded,
+        color: const Color(0xFF009688),
+      ),
+      _MoreMenuItem(
+        menu: AdminMenu.loyaltyConfig,
+        title: 'Loyalty',
+        subtitle: 'Tier & poin belanja',
+        icon: Icons.card_giftcard_rounded,
+        color: const Color(0xFF9C27B0),
+      ),
+      _MoreMenuItem(
+        menu: AdminMenu.assets,
+        title: 'Meja & Aset',
+        subtitle: 'Layout & lantai',
+        icon: Icons.table_restaurant_rounded,
+        color: const Color(0xFF795548),
+      ),
+      _MoreMenuItem(
+        menu: AdminMenu.bookings,
+        title: 'Reservasi',
+        subtitle: 'Pemesanan meja',
+        icon: Icons.event_seat_rounded,
+        color: const Color(0xFF673AB7),
+      ),
+      _MoreMenuItem(
+        menu: AdminMenu.suppliers,
+        title: 'Supplier',
+        subtitle: 'Rantai pasokan',
+        icon: Icons.local_shipping_rounded,
+        color: const Color(0xFF4CAF50),
+      ),
+      _MoreMenuItem(
+        menu: AdminMenu.branches,
+        title: 'Cabang',
+        subtitle: 'Multi-outlet',
+        icon: Icons.account_tree_rounded,
+        color: const Color(0xFF607D8B),
+      ),
+      _MoreMenuItem(
+        menu: AdminMenu.reports,
+        title: 'Laporan',
+        subtitle: 'Analitik & keuangan',
+        icon: Icons.assessment_rounded,
+        color: const Color(0xFF03A9F4),
+      ),
+    ];
+
+    return Container(
+      key: key,
+      color: POSColors.background,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(isMobile ? 20 : 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildViewHeader(
+              context,
+              'Menu Lainnya',
+              'Akses modul manajemen dan pengaturan POS',
+              icon: Icons.grid_view_rounded,
+            ),
+            const SizedBox(height: 32),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: isMobile ? 2 : 4,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                childAspectRatio: isMobile ? 1.05 : 1.2,
+              ),
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final item = items[index];
+                return PressableScale(
+                  onTap: () => controller.currentMenu.value = item.menu,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: POSColors.softShadow,
+                    ),
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: item.color.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Icon(
+                            item.icon,
+                            color: item.color,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          item.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: POSColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item.subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: POSColors.textSubtle,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildSidebar(BuildContext context) {
@@ -841,11 +901,13 @@ class AdminScreen extends GetView<AdminController> {
           Expanded(
             child: Obx(
               () => GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 24,
-                  mainAxisSpacing: 24,
-                  childAspectRatio: 2,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: isMobile
+                      ? 1
+                      : (ResponsiveHelper.isTablet(context) ? 2 : 3),
+                  crossAxisSpacing: isMobile ? 16 : 24,
+                  mainAxisSpacing: isMobile ? 16 : 24,
+                  childAspectRatio: isMobile ? 3.5 : 2,
                 ),
                 itemCount: controller.employees.length,
                 itemBuilder: (context, index) =>
@@ -1603,4 +1665,20 @@ class AdminScreen extends GetView<AdminController> {
       ),
     );
   }
+}
+
+class _MoreMenuItem {
+  final AdminMenu menu;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+
+  _MoreMenuItem({
+    required this.menu,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+  });
 }

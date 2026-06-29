@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:dwior/infrastructure/theme/colors.dart';
+import 'package:dwior/infrastructure/theme/utils/responsive_helper.dart';
 import 'package:dwior/presentation/admin/reports/payment_reconciliation.screen.dart';
 import 'package:dwior/presentation/admin/reports/promo_analytics.screen.dart';
 
@@ -131,18 +132,25 @@ class ReportsScreen extends GetView<ReportsController> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: POSColors.softShadow,
             ),
-            child: Obx(
-              () => Row(
+            child: Obx(() {
+              final isMobile = ResponsiveHelper.isMobile(context);
+              return Row(
                 children: [
                   _buildReportTab(
-                    'Rekonsiliasi Pembayaran',
+                    isMobile ? 'Rekonsiliasi' : 'Rekonsiliasi Pembayaran',
                     Icons.account_balance_wallet,
                     0,
+                    isMobile: isMobile,
                   ),
-                  _buildReportTab('Analitik Promo', Icons.analytics, 1),
+                  _buildReportTab(
+                    isMobile ? 'Promo' : 'Analitik Promo',
+                    Icons.analytics,
+                    1,
+                    isMobile: isMobile,
+                  ),
                 ],
-              ),
-            ),
+              );
+            }),
           ),
           const SizedBox(height: 24),
 
@@ -162,14 +170,14 @@ class ReportsScreen extends GetView<ReportsController> {
     );
   }
 
-  Widget _buildReportTab(String label, IconData icon, int index) {
+  Widget _buildReportTab(String label, IconData icon, int index, {bool isMobile = false}) {
     final isSelected = controller.selectedReport.value == index;
 
     return Expanded(
       child: GestureDetector(
         onTap: () => controller.selectedReport.value = index,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: EdgeInsets.symmetric(vertical: isMobile ? 12 : 16),
           decoration: BoxDecoration(
             color: isSelected
                 ? POSColors.primary.withValues(alpha: 0.1)
@@ -182,13 +190,13 @@ class ReportsScreen extends GetView<ReportsController> {
               Icon(
                 icon,
                 color: isSelected ? POSColors.primary : POSColors.textSecondary,
-                size: 20,
+                size: isMobile ? 16 : 20,
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: isMobile ? 6 : 8),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: isMobile ? 12 : 14,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                   color: isSelected
                       ? POSColors.primary

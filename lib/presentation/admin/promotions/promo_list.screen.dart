@@ -6,6 +6,7 @@ import 'package:dwior/infrastructure/theme/widgets/pressable_scale.dart';
 import 'package:dwior/presentation/admin/promotions/controllers/promo.controller.dart';
 import 'package:dwior/presentation/admin/promotions/promo_form.screen.dart';
 import 'package:dwior/domain/core/models/main.models.dart';
+import 'package:dwior/infrastructure/theme/utils/responsive_helper.dart';
 import 'package:intl/intl.dart';
 
 class PromoListScreen extends GetView<PromoController> {
@@ -13,10 +14,12 @@ class PromoListScreen extends GetView<PromoController> {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveHelper.isMobile(context);
+
     return Container(
       color: POSColors.background,
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(isMobile ? 16 : 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -43,9 +46,7 @@ class PromoListScreen extends GetView<PromoController> {
                       Text(
                         'Manajemen Promo',
                         style: TextStyle(
-                          fontSize: MediaQuery.of(context).size.width < 900
-                              ? 20
-                              : 24,
+                          fontSize: isMobile ? 20 : 24,
                           fontWeight: FontWeight.bold,
                           color: POSColors.textPrimary,
                         ),
@@ -54,32 +55,30 @@ class PromoListScreen extends GetView<PromoController> {
                         'Kelola promo dan diskon untuk pelanggan',
                         style: TextStyle(
                           color: POSColors.textSecondary,
-                          fontSize: MediaQuery.of(context).size.width < 900
-                              ? 11
-                              : 14,
+                          fontSize: isMobile ? 12 : 14,
                         ),
                       ),
                     ],
                   ),
                 ),
-                if (MediaQuery.of(context).size.width >= 900)
-                  PressableScale(
-                    onTap: () => _showPromoForm(const PromoFormScreen()),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: POSColors.primaryGradient,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: POSColors.softShadow,
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.add_rounded, color: Colors.white),
-                          SizedBox(width: 8),
-                          Text(
+                PressableScale(
+                  onTap: () => _showPromoForm(const PromoFormScreen()),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 12 : 24,
+                      vertical: isMobile ? 12 : 16,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: POSColors.primaryGradient,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: POSColors.softShadow,
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.add_rounded, color: Colors.white),
+                        if (!isMobile) ...[
+                          const SizedBox(width: 8),
+                          const Text(
                             'Buat Promo',
                             style: TextStyle(
                               color: Colors.white,
@@ -87,9 +86,10 @@ class PromoListScreen extends GetView<PromoController> {
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
                   ),
+                ),
               ],
             ),
             const SizedBox(height: 24),
@@ -152,7 +152,7 @@ class PromoListScreen extends GetView<PromoController> {
                           color: POSColors.textSubtle,
                         ),
                         const SizedBox(height: 16),
-                        Text(
+                        const Text(
                           'Belum ada promo',
                           style: TextStyle(
                             fontSize: 18,
@@ -161,6 +161,19 @@ class PromoListScreen extends GetView<PromoController> {
                         ),
                       ],
                     ),
+                  );
+                }
+
+                if (isMobile) {
+                  return ListView.builder(
+                    itemCount: controller.filteredPromos.length,
+                    itemBuilder: (context, index) {
+                      final promo = controller.filteredPromos[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: _buildPromoCard(promo),
+                      );
+                    },
                   );
                 }
 
@@ -264,7 +277,7 @@ class PromoListScreen extends GetView<PromoController> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-          const Spacer(),
+          const SizedBox(height: 16),
           Row(
             children: [
               Icon(

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:dwior/infrastructure/theme/colors.dart';
 import 'package:dwior/infrastructure/theme/widgets/pressable_scale.dart';
 import 'package:dwior/domain/core/models/main.models.dart';
+import 'package:dwior/infrastructure/theme/utils/responsive_helper.dart';
 import 'package:intl/intl.dart';
 
 class CustomerManagementController extends GetxController {
@@ -118,10 +119,12 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveHelper.isMobile(context);
+
     return Scaffold(
       backgroundColor: POSColors.background,
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(isMobile ? 16 : 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -148,84 +151,85 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
                       Text(
                         'Manajemen Pelanggan',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: isMobile ? 20 : 24,
                           fontWeight: FontWeight.bold,
                           color: POSColors.textPrimary,
                         ),
                       ),
-                      Text(
+                      const Text(
                         'Kelola database pelanggan dan program loyalitas',
                         style: TextStyle(color: POSColors.textSecondary),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 24),
-                // Premium Profile Section
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: POSColors.softShadow,
-                  ),
-                  child: Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          const Text(
-                            "LOKASI AKTIF",
-                            style: TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              color: POSColors.textSubtle,
-                              letterSpacing: 1,
+                if (!isMobile) ...[
+                  const SizedBox(width: 24),
+                  // Premium Profile Section
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: POSColors.softShadow,
+                    ),
+                    child: Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            const Text(
+                              "LOKASI AKTIF",
+                              style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w900,
+                                  color: POSColors.textSubtle,
+                                  letterSpacing: 1),
                             ),
-                          ),
-                          Text(
-                            "DWIOR CENTRAL",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: POSColors.primary.withValues(alpha: 0.9),
+                            Text(
+                              "DWIOR CENTRAL",
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: POSColors.primary.withValues(alpha: 0.9),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 16),
-                      Container(width: 1, height: 32, color: POSColors.border),
-                      const SizedBox(width: 16),
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: POSColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
+                          ],
+                        ),
+                        const SizedBox(width: 16),
+                        Container(width: 1, height: 32, color: POSColors.border),
+                        const SizedBox(width: 16),
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
                             color: POSColors.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: POSColors.primary.withValues(alpha: 0.1),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.store_rounded,
+                            color: POSColors.primary,
+                            size: 24,
                           ),
                         ),
-                        child: const Icon(
-                          Icons.store_rounded,
-                          color: POSColors.primary,
-                          size: 24,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
             const SizedBox(height: 24),
 
             // Stats
             Obx(() {
-              final isMobile = MediaQuery.of(context).size.width < 900;
-              if (isMobile) {
+              final useScrollStats = MediaQuery.of(context).size.width < 900;
+              if (useScrollStats) {
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -234,30 +238,35 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
                         'Total',
                         controller.totalCustomers.toString(),
                         POSColors.primary,
+                        width: 120,
                       ),
                       const SizedBox(width: 12),
                       _buildStatCard(
                         'Bronze',
                         controller.bronzeCount.toString(),
                         const Color(0xFFCD7F32),
+                        width: 120,
                       ),
                       const SizedBox(width: 12),
                       _buildStatCard(
                         'Silver',
                         controller.silverCount.toString(),
                         const Color(0xFFC0C0C0),
+                        width: 120,
                       ),
                       const SizedBox(width: 12),
                       _buildStatCard(
                         'Gold',
                         controller.goldCount.toString(),
                         const Color(0xFFFFD700),
+                        width: 120,
                       ),
                       const SizedBox(width: 12),
                       _buildStatCard(
                         'Platinum',
                         controller.platinumCount.toString(),
                         const Color(0xFFE5E4E2),
+                        width: 120,
                       ),
                     ],
                   ),
@@ -265,34 +274,44 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
               }
               return Row(
                 children: [
-                  _buildStatCard(
-                    'Total',
-                    controller.totalCustomers.toString(),
-                    POSColors.primary,
+                  Expanded(
+                    child: _buildStatCard(
+                      'Total',
+                      controller.totalCustomers.toString(),
+                      POSColors.primary,
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  _buildStatCard(
-                    'Bronze',
-                    controller.bronzeCount.toString(),
-                    const Color(0xFFCD7F32),
+                  Expanded(
+                    child: _buildStatCard(
+                      'Bronze',
+                      controller.bronzeCount.toString(),
+                      const Color(0xFFCD7F32),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  _buildStatCard(
-                    'Silver',
-                    controller.silverCount.toString(),
-                    const Color(0xFFC0C0C0),
+                  Expanded(
+                    child: _buildStatCard(
+                      'Silver',
+                      controller.silverCount.toString(),
+                      const Color(0xFFC0C0C0),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  _buildStatCard(
-                    'Gold',
-                    controller.goldCount.toString(),
-                    const Color(0xFFFFD700),
+                  Expanded(
+                    child: _buildStatCard(
+                      'Gold',
+                      controller.goldCount.toString(),
+                      const Color(0xFFFFD700),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  _buildStatCard(
-                    'Platinum',
-                    controller.platinumCount.toString(),
-                    const Color(0xFFE5E4E2),
+                  Expanded(
+                    child: _buildStatCard(
+                      'Platinum',
+                      controller.platinumCount.toString(),
+                      const Color(0xFFE5E4E2),
+                    ),
                   ),
                 ],
               );
@@ -300,11 +319,10 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
             const SizedBox(height: 24),
 
             // Filters
-            Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Container(
+            if (isMobile) ...[
+              Column(
+                children: [
+                  Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
@@ -326,90 +344,205 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: POSColors.border),
-                    ),
-                    child: Obx(
-                      () => DropdownButton<LoyaltyTier?>(
-                        value: controller.selectedTier.value,
-                        hint: const Text('Tier'),
-                        isExpanded: true,
-                        underline: const SizedBox(),
-                        items: [
-                          const DropdownMenuItem(
-                            value: null,
-                            child: Text('Semua Tier'),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: POSColors.border),
                           ),
-                          ...LoyaltyTier.values.map((tier) {
-                            return DropdownMenuItem(
-                              value: tier,
-                              child: Text(tier.displayName),
-                            );
-                          }),
-                        ],
-                        onChanged: (value) {
-                          controller.selectedTier.value = value;
+                          child: Obx(
+                            () => DropdownButton<LoyaltyTier?>(
+                              value: controller.selectedTier.value,
+                              hint: const Text('Tier'),
+                              isExpanded: true,
+                              underline: const SizedBox(),
+                              items: [
+                                const DropdownMenuItem(
+                                  value: null,
+                                  child: Text('Semua Tier'),
+                                ),
+                                ...LoyaltyTier.values.map((tier) {
+                                  return DropdownMenuItem(
+                                    value: tier,
+                                    child: Text(tier.displayName),
+                                  );
+                                }),
+                              ],
+                              onChanged: (value) {
+                                controller.selectedTier.value = value;
+                                controller.filterCustomers();
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: POSColors.border),
+                          ),
+                          child: Obx(
+                            () => DropdownButton<String?>(
+                              value: controller.selectedSegment.value,
+                              hint: const Text('Segmen'),
+                              isExpanded: true,
+                              underline: const SizedBox(),
+                              items: const [
+                                DropdownMenuItem(
+                                  value: null,
+                                  child: Text('Semua Segmen'),
+                                ),
+                                DropdownMenuItem(
+                                  value: "Champion",
+                                  child: Text('Champion'),
+                                ),
+                                DropdownMenuItem(
+                                  value: "Loyalist",
+                                  child: Text('Loyalist'),
+                                ),
+                                DropdownMenuItem(
+                                  value: "At Risk",
+                                  child: Text('At Risk'),
+                                ),
+                                DropdownMenuItem(
+                                  value: "Hibernating",
+                                  child: Text('Hibernating'),
+                                ),
+                              ],
+                              onChanged: (value) {
+                                controller.selectedSegment.value = value;
+                                controller.filterCustomers();
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ] else ...[
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: POSColors.border),
+                      ),
+                      child: TextField(
+                        onChanged: (v) {
+                          controller.searchQuery.value = v;
                           controller.filterCustomers();
                         },
+                        decoration: const InputDecoration(
+                          hintText: 'Cari nama atau nomor HP...',
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: POSColors.primary,
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 12),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: POSColors.border),
-                    ),
-                    child: Obx(
-                      () => DropdownButton<String?>(
-                        value: controller.selectedSegment.value,
-                        hint: const Text('Segmen'),
-                        isExpanded: true,
-                        underline: const SizedBox(),
-                        items: const [
-                          DropdownMenuItem(
-                            value: null,
-                            child: Text('Semua Segmen'),
-                          ),
-                          DropdownMenuItem(
-                            value: "Champion",
-                            child: Text('Champion'),
-                          ),
-                          DropdownMenuItem(
-                            value: "Loyalist",
-                            child: Text('Loyalist'),
-                          ),
-                          DropdownMenuItem(
-                            value: "At Risk",
-                            child: Text('At Risk'),
-                          ),
-                          DropdownMenuItem(
-                            value: "Hibernating",
-                            child: Text('Hibernating'),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          controller.selectedSegment.value = value;
-                          controller.filterCustomers();
-                        },
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: POSColors.border),
+                      ),
+                      child: Obx(
+                        () => DropdownButton<LoyaltyTier?>(
+                          value: controller.selectedTier.value,
+                          hint: const Text('Tier'),
+                          isExpanded: true,
+                          underline: const SizedBox(),
+                          items: [
+                            const DropdownMenuItem(
+                              value: null,
+                              child: Text('Semua Tier'),
+                            ),
+                            ...LoyaltyTier.values.map((tier) {
+                              return DropdownMenuItem(
+                                value: tier,
+                                child: Text(tier.displayName),
+                              );
+                            }),
+                          ],
+                          onChanged: (value) {
+                            controller.selectedTier.value = value;
+                            controller.filterCustomers();
+                          },
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: POSColors.border),
+                      ),
+                      child: Obx(
+                        () => DropdownButton<String?>(
+                          value: controller.selectedSegment.value,
+                          hint: const Text('Segmen'),
+                          isExpanded: true,
+                          underline: const SizedBox(),
+                          items: const [
+                            DropdownMenuItem(
+                              value: null,
+                              child: Text('Semua Segmen'),
+                            ),
+                            DropdownMenuItem(
+                              value: "Champion",
+                              child: Text('Champion'),
+                            ),
+                            DropdownMenuItem(
+                              value: "Loyalist",
+                              child: Text('Loyalist'),
+                            ),
+                            DropdownMenuItem(
+                              value: "At Risk",
+                              child: Text('At Risk'),
+                            ),
+                            DropdownMenuItem(
+                              value: "Hibernating",
+                              child: Text('Hibernating'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            controller.selectedSegment.value = value;
+                            controller.filterCustomers();
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 24),
+
 
             // Customer List
             Expanded(
@@ -452,35 +585,35 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
     );
   }
 
-  Widget _buildStatCard(String label, String value, Color color) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: POSColors.softShadow,
-        ),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: color,
-              ),
+  Widget _buildStatCard(String label, String value, Color color, {double? width}) {
+    return Container(
+      width: width,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: POSColors.softShadow,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: color,
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: POSColors.textSecondary,
-              ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: POSColors.textSecondary,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

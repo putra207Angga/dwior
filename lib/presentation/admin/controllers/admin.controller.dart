@@ -17,6 +17,7 @@ enum AdminMenu {
   suppliers,
   branches,
   reports,
+  more,
 }
 
 class AdminController extends GetxController {

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:dwior/infrastructure/theme/colors.dart';
 import 'package:dwior/infrastructure/theme/widgets/pressable_scale.dart';
 import 'package:dwior/domain/core/models/main.models.dart';
+import 'package:dwior/infrastructure/theme/utils/responsive_helper.dart';
 import 'package:intl/intl.dart';
 
 class BookingController extends GetxController {
@@ -57,10 +58,12 @@ class BookingScreen extends GetView<BookingController> {
       Get.put(BookingController());
     }
 
+    final isMobile = ResponsiveHelper.isMobile(context);
+
     return Scaffold(
       backgroundColor: POSColors.background,
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(isMobile ? 16 : 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -80,21 +83,24 @@ class BookingScreen extends GetView<BookingController> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Pemesanan & Booking',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: isMobile ? 20 : 24,
                           fontWeight: FontWeight.bold,
                           color: POSColors.textPrimary,
                         ),
                       ),
                       Text(
                         'Kelola reservasi, janji temu, dan booking pelanggan',
-                        style: TextStyle(color: POSColors.textSecondary),
+                        style: TextStyle(
+                          color: POSColors.textSecondary,
+                          fontSize: isMobile ? 12 : 14,
+                        ),
                       ),
                     ],
                   ),
@@ -102,26 +108,28 @@ class BookingScreen extends GetView<BookingController> {
                 PressableScale(
                   onTap: () => _showNewBookingDialog(),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 12 : 24,
+                      vertical: isMobile ? 12 : 16,
                     ),
                     decoration: BoxDecoration(
                       gradient: POSColors.primaryGradient,
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: POSColors.softShadow,
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Icon(Icons.add_rounded, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text(
-                          'Buat Pesanan',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                        const Icon(Icons.add_rounded, color: Colors.white),
+                        if (!isMobile) ...[
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Buat Pesanan',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),

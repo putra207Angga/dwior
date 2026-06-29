@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:dwior/infrastructure/theme/colors.dart';
 import 'package:dwior/infrastructure/dal/services/report_export.service.dart';
 import 'package:dwior/domain/core/models/main.models.dart';
+import 'package:dwior/infrastructure/theme/utils/responsive_helper.dart';
+import 'package:dwior/infrastructure/theme/utils/formatter.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 
@@ -131,10 +133,11 @@ class PaymentReconciliationScreen
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveHelper.isMobile(context);
     return Container(
       color: POSColors.background,
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(isMobile ? 16 : 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -154,40 +157,52 @@ class PaymentReconciliationScreen
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Rekonsiliasi Pembayaran',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: isMobile ? 18 : 24,
                           fontWeight: FontWeight.bold,
                           color: POSColors.textPrimary,
                         ),
                       ),
                       Text(
                         'Ringkasan pembayaran harian per metode',
-                        style: TextStyle(color: POSColors.textSecondary),
+                        style: TextStyle(
+                          color: POSColors.textSecondary,
+                          fontSize: isMobile ? 11 : 14,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                ElevatedButton.icon(
+                const SizedBox(width: 12),
+                ElevatedButton(
                   onPressed: () => controller.exportToExcel(),
-                  icon: const Icon(Icons.file_download),
-                  label: const Text('Export Excel'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: POSColors.success,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 12 : 24,
+                      vertical: isMobile ? 12 : 16,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
+                  child: isMobile
+                      ? const Icon(Icons.file_download)
+                      : const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.file_download),
+                            SizedBox(width: 8),
+                            Text('Export Excel'),
+                          ],
+                        ),
                 ),
               ],
             ),
@@ -211,8 +226,8 @@ class PaymentReconciliationScreen
                         'EEEE, dd MMMM yyyy',
                         'id_ID',
                       ).format(controller.selectedDate.value),
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: isMobile ? 14 : 16,
                         fontWeight: FontWeight.bold,
                         color: POSColors.textPrimary,
                       ),
@@ -231,16 +246,18 @@ class PaymentReconciliationScreen
                     children: [
                       _buildSummaryCard(
                         'Total Diharapkan',
-                        'Rp${controller.totalExpected.toStringAsFixed(0)}',
+                        POSFormatter.formatCurrency(controller.totalExpected),
                         Icons.trending_up,
                         POSColors.primary,
+                        isMobile: isMobile,
                       ),
                       const SizedBox(width: 16),
                       _buildSummaryCard(
                         'Total Aktual',
-                        'Rp${controller.totalActual.toStringAsFixed(0)}',
+                        POSFormatter.formatCurrency(controller.totalActual),
                         Icons.account_balance,
                         POSColors.success,
+                        isMobile: isMobile,
                       ),
                     ],
                   ),
@@ -249,13 +266,14 @@ class PaymentReconciliationScreen
                     children: [
                       _buildSummaryCard(
                         'Selisih',
-                        'Rp${controller.discrepancy.toStringAsFixed(0)}',
+                        POSFormatter.formatCurrency(controller.discrepancy),
                         controller.discrepancy >= 0
                             ? Icons.check_circle
                             : Icons.warning,
                         controller.discrepancy >= 0
                             ? POSColors.success
                             : POSColors.error,
+                        isMobile: isMobile,
                       ),
                       const Expanded(child: SizedBox()), // Spacer
                     ],
@@ -360,11 +378,12 @@ class PaymentReconciliationScreen
     String label,
     String value,
     IconData icon,
-    Color color,
-  ) {
+    Color color, {
+    bool isMobile = false,
+  }) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(isMobile ? 12 : 20),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
@@ -376,21 +395,21 @@ class PaymentReconciliationScreen
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.all(isMobile ? 8 : 12),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: color, size: 24),
+                  child: Icon(icon, color: color, size: isMobile ? 18 : 24),
                 ),
                 const Spacer(),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: isMobile ? 12 : 16),
             Text(
               value,
               style: TextStyle(
-                fontSize: 24,
+                fontSize: isMobile ? 16 : 22,
                 fontWeight: FontWeight.w900,
                 color: color,
               ),
@@ -398,8 +417,8 @@ class PaymentReconciliationScreen
             const SizedBox(height: 4),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
+              style: TextStyle(
+                fontSize: isMobile ? 10 : 12,
                 color: POSColors.textSecondary,
               ),
             ),
