@@ -184,10 +184,11 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
                             const Text(
                               "LOKASI AKTIF",
                               style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w900,
-                                  color: POSColors.textSubtle,
-                                  letterSpacing: 1),
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                                color: POSColors.textSubtle,
+                                letterSpacing: 1,
+                              ),
                             ),
                             Text(
                               "DWIOR CENTRAL",
@@ -200,7 +201,11 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
                           ],
                         ),
                         const SizedBox(width: 16),
-                        Container(width: 1, height: 32, color: POSColors.border),
+                        Container(
+                          width: 1,
+                          height: 32,
+                          color: POSColors.border,
+                        ),
                         const SizedBox(width: 16),
                         Container(
                           width: 44,
@@ -543,7 +548,6 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
             ],
             const SizedBox(height: 24),
 
-
             // Customer List
             Expanded(
               child: Obx(() {
@@ -574,7 +578,7 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
                   itemCount: controller.filteredCustomers.length,
                   itemBuilder: (context, index) {
                     final customer = controller.filteredCustomers[index];
-                    return _buildCustomerCard(customer);
+                    return _buildCustomerCard(customer, isMobile);
                   },
                 );
               }),
@@ -585,7 +589,12 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
     );
   }
 
-  Widget _buildStatCard(String label, String value, Color color, {double? width}) {
+  Widget _buildStatCard(
+    String label,
+    String value,
+    Color color, {
+    double? width,
+  }) {
     return Container(
       width: width,
       padding: const EdgeInsets.all(16),
@@ -618,7 +627,7 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
     );
   }
 
-  Widget _buildCustomerCard(Customer customer) {
+  Widget _buildCustomerCard(Customer customer, bool isMobile) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
@@ -653,7 +662,7 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
                   children: [
                     Text(
                       customer.name,
@@ -715,7 +724,7 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Row(
+                Wrap(
                   children: [
                     Icon(
                       Icons.stars,
@@ -778,7 +787,7 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildLoyaltyProgress(customer),
+                _buildLoyaltyProgress(customer, isMobile),
               ],
             ),
           ),
@@ -828,7 +837,7 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
     );
   }
 
-  Widget _buildLoyaltyProgress(Customer customer) {
+  Widget _buildLoyaltyProgress(Customer customer, bool isMobile) {
     int nextTierPoints = 0;
     String nextTierName = "";
     if (customer.tier == LoyaltyTier.bronze) {
@@ -853,7 +862,7 @@ class CustomerManagementScreen extends GetView<CustomerManagementController> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Progres ke $nextTierName',
+              !isMobile ? 'Progres ke $nextTierName' : nextTierName,
               style: const TextStyle(fontSize: 10, color: POSColors.textSubtle),
             ),
             Text(

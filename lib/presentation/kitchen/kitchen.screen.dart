@@ -115,7 +115,8 @@ class KitchenScreen extends GetView<KitchenController> {
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),
+                    controller: ScrollController(keepScrollOffset: true),
+                    padding: const EdgeInsets.fromLTRB(40, 10, 40, 20),
                     scrollDirection: Axis.horizontal,
                     itemCount: controller.orders.length,
                     itemBuilder: (context, index) => _buildOrderCard(
@@ -475,7 +476,7 @@ class KitchenScreen extends GetView<KitchenController> {
       );
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(40, 60, 40, 40),
+      padding: const EdgeInsets.fromLTRB(40, 25, 40, 25),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -712,8 +713,8 @@ class KitchenScreen extends GetView<KitchenController> {
               color: isUrgent
                   ? POSColors.accentOrange.withValues(alpha: 0.1)
                   : Colors.black.withValues(alpha: 0.04),
-              blurRadius: 30,
-              offset: const Offset(0, 15),
+              blurRadius: isMobile ? 8 : 15,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
@@ -820,14 +821,15 @@ class KitchenScreen extends GetView<KitchenController> {
                 ],
               ),
             ),
-            SizedBox(
-              height: isMobile ? 200 : null, // Fix height on mobile list
+
+            Expanded(
               child: ListView.separated(
+                controller: ScrollController(keepScrollOffset: true),
                 padding: EdgeInsets.all(isMobile ? 20 : 32),
                 shrinkWrap: !isMobile,
                 physics: isMobile
                     ? const ClampingScrollPhysics()
-                    : const NeverScrollableScrollPhysics(),
+                    : const BouncingScrollPhysics(),
                 itemCount: order.items.length,
                 separatorBuilder: (context, index) =>
                     SizedBox(height: isMobile ? 12 : 24),
@@ -900,8 +902,6 @@ class KitchenScreen extends GetView<KitchenController> {
                 },
               ),
             ),
-            if (!isMobile)
-              const Expanded(child: SizedBox()), // Fill space on desktop
             Padding(
               padding: EdgeInsets.all(isMobile ? 20 : 32),
               child: PressableScale(
